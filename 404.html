@@ -5,8 +5,21 @@
   <title>404 — Under Construction</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="stylesheet" href="404.css" />
+  <!-- Shared White Glass Building Backdrop -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <script src="elevator3d.js" defer></script>
+  <style>#lift-canvas{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none;}</style>
 </head>
 <body>
+<script>
+  (function(){
+    var s = localStorage.getItem('theme');
+    if (s === 'dark') document.body.classList.add('dark');
+  })();
+</script>
 
   <div class="grid"></div>
 

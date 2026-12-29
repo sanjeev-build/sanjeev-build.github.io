@@ -20,9 +20,73 @@
   <!-- Fonts & Icons -->
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Deep Black Space Theme matching Solar System Homepage -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background: #000000 !important;
+      color: #f8fafc !important;
+      position: relative;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(2.2px 2.2px at 11% 22%, #ffffff, transparent),
+        radial-gradient(1.8px 1.8px at 24% 68%, #93c5fd, transparent),
+        radial-gradient(2.4px 2.4px at 38% 15%, #ffffff, transparent),
+        radial-gradient(1.6px 1.6px at 49% 82%, #fde68a, transparent),
+        radial-gradient(2.0px 2.0px at 63% 31%, #e0f2fe, transparent),
+        radial-gradient(2.2px 2.2px at 74% 74%, #ffffff, transparent),
+        radial-gradient(1.8px 1.8px at 86% 24%, #d8b4fe, transparent),
+        radial-gradient(2.3px 2.3px at 93% 62%, #ffffff, transparent),
+        radial-gradient(1.4px 1.4px at 6% 46%, #93c5fd, transparent),
+        radial-gradient(1.5px 1.5px at 31% 44%, #e2e8f0, transparent),
+        radial-gradient(1.4px 1.4px at 57% 58%, #fde68a, transparent),
+        radial-gradient(1.3px 1.3px at 81% 90%, #e0f2fe, transparent),
+        radial-gradient(1.2px 1.2px at 16% 8%, #fff, transparent),
+        radial-gradient(1.2px 1.2px at 69% 11%, #d8b4fe, transparent);
+      background-size: 360px 280px;
+      opacity: 0.92;
+    }
+    .header, .resume-page, footer.footer { position: relative; z-index: 2; }
+    .header, footer.footer {
+      background: rgba(4, 8, 18, 0.86) !important;
+      border-color: rgba(147, 197, 253, 0.16) !important;
+      color: #f8fafc !important;
+    }
+    .header .logo, .header nav a, .footer-column h3 { color: #f8fafc !important; }
+    .footer-column a, .footer-bottom { color: #94a3b8 !important; }
+    .resume-card {
+      background: rgba(8, 12, 24, 0.88) !important;
+      border: 1px solid rgba(147, 197, 253, 0.24) !important;
+      border-radius: 18px !important;
+      color: #f8fafc !important;
+      box-shadow: 0 24px 68px rgba(0, 0, 0, 0.7) !important;
+    }
+    .resume-left {
+      background: rgba(15, 23, 42, 0.82) !important;
+      color: #f8fafc !important;
+      border-radius: 14px !important;
+    }
+    .resume-left h2, .resume-left h3, .resume-left p, .resume-left li, .resume-left strong,
+    .resume-right h2, .resume-right h4, .resume-right li { color: #f8fafc !important; }
+    .resume-left .role, .resume-right small { color: #38bdf8 !important; }
+    .timeline .box {
+      background: rgba(15, 23, 42, 0.72) !important;
+      border: 1px solid rgba(56, 189, 248, 0.22) !important;
+    }
+    .timeline .dot { background: #38bdf8 !important; box-shadow: 0 0 12px #38bdf8 !important; }
+    .theme-toggle { display: none !important; }
+  </style>
 </head>
 
-<body>
+<body class="dark">
 
 <!-- ================= HEADER (SAME AS HOME) ================= -->
 <header class="header">
@@ -46,16 +110,14 @@
       <a href="contact.html">Contact</a>
     </nav>
 
-    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark mode">
+    <button type="button" class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark mode">
   <span class="toggle-knob">
-    <!-- Moon solid -->
-    <svg class="moon-icon" viewBox="0 0 24 24">
-      <circle cx="12" cy="12" r="10"/>
+    <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
     </svg>
-
-    <!-- Sun solid -->
-    <svg class="sun-icon" viewBox="0 0 24 24">
-      <circle cx="12" cy="12" r="10"/>
+    <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
     </svg>
   </span>
 </button>

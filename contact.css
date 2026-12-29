@@ -79,69 +79,59 @@ body.dark {
         radial-gradient(circle at top, var(--texture2), transparent);
 }
 
-/* Knob & track */
+/* Keep toggle knob dead-centered (matching index.css) */
 .theme-toggle {
-    margin-left: 25px;
-    width: 52px;
-    height: 28px;
-    border-radius: 30px;
-    background: #000; /* 🔥 light mode = black track */
-    border: 1px solid #000000;
-    cursor: pointer;
-    position: relative;
-    padding: 0;
-    transition: background 0.3s ease, border-color 0.3s ease;
+  margin-left: 20px;
+  width: 56px;
+  height: 30px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(15, 23, 42, 0.22);
+  cursor: pointer;
+  position: relative;
+  padding: 0;
 }
 
-/* Knob */
-.theme-toggle > .toggle-knob {
-    position: absolute;
-    top: 3px;
-    left: 4px; /* light = left */
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    transition: left 0.3s ease, background 0.3s ease;
-    background: transparent; /* knob transparent */
-}
-
-/* Move knob for dark */
-body.dark .theme-toggle > .toggle-knob {
-    left: 26px;
-}
-
-/* Track color for dark mode */
 body.dark .theme-toggle {
-    background: #fff;  /* 🔥 dark mode = white track */
-    border-color: #444;
+  background: rgba(15, 23, 42, 0.9);
+  border-color: rgba(56, 189, 248, 0.42);
 }
 
-/* Icons inside knob */
+.theme-toggle > .toggle-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #0284c7;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.28s ease;
+}
+
+body.dark .theme-toggle > .toggle-knob {
+  left: 3px;
+  transform: translateX(26px);
+  background: #38bdf8;
+  color: #0b111b;
+}
+
 .toggle-knob svg {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 18px;  /* bigger solid icon */
-    height: 18px;
-    transform: translate(-50%, -50%);
-    transition: fill 0.3s ease;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 13px;
+  height: 13px;
+  transform: translate(-50%, -50%);
 }
 
-/* LIGHT MODE: fully solid icons */
-.moon-icon {
-    fill: #000;   /* black moon */
-}
-.sun-icon {
-    fill: #fff;   /* white sun */
-}
-
-/* DARK MODE: fully solid icons */
-body.dark .moon-icon {
-    fill: #fff;   /* white moon */
-}
-body.dark .sun-icon {
-    fill: #000;   /* black sun */
-}
+body:not(.dark) .moon-icon { opacity: 0; }
+body:not(.dark) .sun-icon  { opacity: 1; }
+body.dark .moon-icon       { opacity: 1; }
+body.dark .sun-icon        { opacity: 0; }
 
 /* ================= CONTACT PAGE ================= */
 .contact-page {
@@ -150,14 +140,24 @@ body.dark .sun-icon {
   justify-content: center;
 }
 
-/* Animated container */
+/* Clean frosted glass card over the 3D White Glass Atrium */
 .contact-wrapper {
   max-width: 520px;
   width: 100%;
-  background: var(--card);
-  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  border-radius: 18px;
   padding: 35px;
+  box-shadow: 0 22px 55px rgba(15, 23, 42, 0.12);
   animation: slideFade 0.9s ease forwards;
+}
+
+body.dark .contact-wrapper {
+  background: rgba(11, 17, 27, 0.78);
+  border-color: rgba(56, 189, 248, 0.25);
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.45);
 }
 
 /* Animation */
@@ -240,8 +240,10 @@ textarea {
 /* ================= BUTTON ================= */
 .send-btn {
   width: 100%;
+  height: auto;
   margin-top: 10px;
-  padding: 12px;
+  padding: 13px 20px;
+  border-radius: 10px;
   font-weight: 700;
   font-size: 14px;
   background: var(--button-bg);

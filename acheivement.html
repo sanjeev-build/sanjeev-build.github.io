@@ -1,618 +1,175 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Skills Space</title>
-<link rel="stylesheet" href="acheivement.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skill Solar System | Sanjeev</title>
+  <meta name="description" content="Explore Sanjeev's Python, AI, FastAPI, DevOps, and Cloud skills as an interactive 3D space solar system." />
+  <link rel="icon" href="image/profile/favicon.ico" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <script src="solar3d.js" defer></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #02040a; color: #f8fafc;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    #solar-canvas {
+      position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; cursor: grab;
+    }
+    .space-topbar {
+      position: fixed; top: 18px; left: 20px; right: 20px; z-index: 20;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      pointer-events: none;
+    }
+    .space-topbar > * { pointer-events: auto; }
+    .space-brand {
+      display: flex; align-items: center; gap: 12px;
+      padding: 8px 16px; border-radius: 999px;
+      background: rgba(6, 12, 28, 0.72);
+      border: 1px solid rgba(147, 197, 253, 0.25);
+      backdrop-filter: blur(14px);
+    }
+    .space-brand a {
+      color: #38bdf8; text-decoration: none;
+      font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700;
+    }
+    .space-brand a:hover { color: #f8fafc; }
+    .space-title {
+      font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 700;
+      letter-spacing: -0.01em; color: #f8fafc;
+      padding-left: 12px; border-left: 1px solid rgba(148, 163, 184, 0.28);
+    }
+    .space-controls {
+      display: flex; gap: 8px;
+    }
+    .space-btn {
+      padding: 8px 14px; border-radius: 999px;
+      border: 1px solid rgba(147, 197, 253, 0.28);
+      background: rgba(6, 12, 28, 0.72);
+      color: #e2e8f0; backdrop-filter: blur(14px);
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .space-btn:hover { border-color: #38bdf8; color: #38bdf8; }
+
+    /* Right floating Skill Planets list */
+    .planet-panel {
+      position: fixed; right: 20px; top: 50%; transform: translateY(-50%); z-index: 20;
+      width: 215px; padding: 14px 12px; border-radius: 18px;
+      background: rgba(5, 11, 24, 0.7);
+      border: 1px solid rgba(147, 197, 253, 0.22);
+      backdrop-filter: blur(16px);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .pp-title {
+      font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700;
+      letter-spacing: 0.14em; color: #93c5fd; padding: 0 6px 6px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    }
+    .planet-row {
+      display: flex; align-items: center; gap: 9px;
+      padding: 8px 10px; border-radius: 10px;
+      border: 1px solid transparent; background: transparent;
+      color: #e2e8f0; font-size: 12.5px; font-weight: 500;
+      cursor: pointer; transition: all 0.2s ease; text-align: left;
+    }
+    .planet-row:hover {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.3);
+    }
+    .planet-row.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: #38bdf8; color: #fff;
+    }
+    .pr-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .pr-name { flex: 1; }
+    .pr-pct {
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #93c5fd;
+    }
+
+    /* Focused planet detail card (bottom-left) */
+    .skill-detail-card {
+      position: fixed; left: 20px; bottom: 24px; z-index: 25;
+      width: min(330px, calc(100vw - 40px)); padding: 18px 20px;
+      border-radius: 18px;
+      background: rgba(5, 11, 24, 0.84);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      backdrop-filter: blur(20px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      opacity: 0; transform: translateY(18px); pointer-events: none;
+      transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .skill-detail-card.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    .sd-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .sd-head img { width: 38px; height: 38px; object-fit: contain; border-radius: 8px; background: rgba(255,255,255,0.08); padding: 4px; }
+    .sd-head h3 { font-family: 'Space Grotesk', sans-serif; font-size: 18px; color: #fff; }
+    .sd-pct { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #38bdf8; }
+    .sd-close {
+      margin-left: auto; width: 28px; height: 28px; border-radius: 50%;
+      border: 1px solid rgba(148, 163, 184, 0.3); background: transparent;
+      color: #cbd5e1; font-size: 18px; cursor: pointer;
+    }
+    .sd-close:hover { border-color: #38bdf8; color: #38bdf8; }
+    .sd-bar { height: 6px; border-radius: 999px; background: rgba(148,163,184,0.2); overflow: hidden; margin-bottom: 10px; }
+    .sd-fill { height: 100%; border-radius: 999px; }
+    .sd-desc { font-size: 13px; line-height: 1.5; color: #cbd5e1; }
+
+    /* Hover tooltip */
+    .planet-tooltip {
+      position: fixed; z-index: 30; pointer-events: none;
+      padding: 10px 14px; border-radius: 12px; max-width: 220px;
+      background: rgba(5, 11, 24, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.48);
+      backdrop-filter: blur(12px);
+      transform: translate(16px, 16px); opacity: 0; transition: opacity 0.14s ease;
+    }
+    .planet-tooltip.visible { opacity: 1; }
+    .planet-tooltip strong { font-family: 'Space Grotesk', sans-serif; font-size: 14px; color: #fff; margin-right: 8px; }
+    .planet-tooltip .tt-pct { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #38bdf8; font-weight: 700; }
+    .planet-tooltip p { font-size: 11.5px; color: #cbd5e1; margin-top: 4px; line-height: 1.4; }
+
+    .space-hint {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 15;
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(5, 11, 24, 0.64);
+      border: 1px solid rgba(147, 197, 253, 0.22);
+      font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: rgba(226,232,240,0.82);
+      pointer-events: none; white-space: nowrap;
+    }
+
+    @media (max-width: 820px) {
+      .planet-panel { display: none; }
+      .space-title { display: none; }
+      .space-hint { font-size: 9.5px; bottom: 12px; }
+    }
+  </style>
 </head>
 <body>
- <div id="dragGuide" class="drag-guide">
-    <div class="drag-guide-box">
+  <canvas id="solar-canvas" aria-label="Interactive 3D Skills Solar System"></canvas>
 
-        <div class="guide-icon">
-            ✦
-        </div>
-
-        <div class="guide-eyebrow">
-            SKILLS SPACE
-        </div>
-
-        <h2>Explore the skill orbit</h2>
-
-        <p>
-            Each planet represents a skill. Drag one around the orbit
-            to explore the technologies behind my work.
-        </p>
-
-        <div class="drag-hint">
-            <span class="drag-icon">↔</span>
-            <span>Drag the planets to explore</span>
-        </div>
-
-        <button id="closeDragGuide">
-            Start exploring
-            <span>→</span>
-        </button>
-
-        <div class="guide-footer">
-            You can interact with the planets at any time.
-        </div>
-
+  <header class="space-topbar">
+    <div class="space-brand">
+      <a href="index.html">&larr; Home</a>
+      <span class="space-title">SKILL SOLAR SYSTEM</span>
     </div>
-</div>
-
-
-<div class="skills-wrapper">
-    <button class="home-btn" onclick="window.location.href='/'">⬅ Home</button>
-    <div class="stars stars-back"></div>
-    <div class="stars stars-mid"></div>
-    <div class="stars stars-front"></div>
-    <section class="skills-section">
-        <div class="skills-container">
-            <div id="orbit" class="skills-orbit">
-                <div id="sun" class="skill-ball sun" data-name="Python" data-percent="95">
-                    <img src="image/profile/python.png" alt="Python">
-                </div>
-                <div class="skill-ball big" data-name="CICD" data-percent="90">
-                    <img src="image/profile/GitHub Actions.png" alt="CICD">
-                </div>
-                <div class="skill-ball big" data-name="Pip Package" data-percent="85">
-                    <img src="image/profile/python.png" alt="Pip Package">
-                </div>
-
-                <div class="skill-ball small" data-name="Alexa" data-percent="85">
-                    <img src="image/profile/alexa.png" alt="Alexa">
-                </div>
-
-                <div class="skill-ball small" data-name="NGINX" data-percent="90">
-                    <img src="image/profile/NGINX.png" alt="NGINX">
-                </div>
-
-                <div class="skill-ball small" data-name="AI" data-percent="85">
-                    <img src="image/profile/ai.png" alt="AI">
-                </div>
-
-                <div class="skill-ball small" data-name="OCR" data-percent="85">
-                    <img src="image/profile/ocr.png" alt="OCR">
-                </div>
-            </div>
-            <div id="skillsList" class="skills-list"></div>
-        </div>
-        <div id="skillTooltip" class="skill-tooltip"></div>
-    </section>
-</div>
-
-<script>
-const orbit = document.getElementById("orbit");
-const sun = document.getElementById("sun");
-
-const planets = [
-    ...document.querySelectorAll(".skill-ball:not(.sun)")
-];
-
-const skills = [
-    ...document.querySelectorAll(".skill-ball")
-];
-
-const tooltip = document.getElementById("skillTooltip");
-const listContainer = document.getElementById("skillsList");
-
-
-// =====================================
-// SUN POSITION
-// =====================================
-
-sun.style.left = "50%";
-sun.style.top = "50%";
-sun.style.transform = "translate(-50%, -50%)";
-
-
-// =====================================
-// ORBIT SETTINGS
-// =====================================
-
-const BASE_RADIUS = 150;
-const GAP = 50;
-
-const SPEEDS = [
-    0.001,
-    0.0008,
-    0.0006,
-    0.0005,
-    0.0010,
-    0.0007
-];
-
-const RING_COUNT = 5;
-
-const layers = Array.from(
-    { length: RING_COUNT },
-    () => []
-);
-
-
-// =====================================
-// CREATE ORBIT LAYERS
-// =====================================
-
-planets.forEach((planet, index) => {
-
-    layers[index % RING_COUNT].push(planet);
-
-});
-
-
-layers.forEach((layer, ringIndex) => {
-
-    const radius =
-        BASE_RADIUS + ringIndex * GAP;
-
-    const step =
-        (Math.PI * 2) / layer.length;
-
-    const offset =
-        Math.random() * Math.PI * 2;
-
-
-    layer.forEach((planet, index) => {
-
-        planet.angle =
-            offset + index * step;
-
-        planet.radius =
-            radius;
-
-        planet.speed =
-            SPEEDS[ringIndex];
-
-        planet.isDragging =
-            false;
-
-        planet.currentX =
-            null;
-
-        planet.currentY =
-            null;
-
-    });
-
-});
-
-
-// =====================================
-// SMOOTH MOVEMENT
-// =====================================
-
-function lerp(a, b, t) {
-
-    return a + (b - a) * t;
-
-}
-
-
-// =====================================
-// ANIMATION
-// =====================================
-
-function animate() {
-
-    layers.forEach(layer => {
-
-        layer.forEach(planet => {
-
-            /*
-             * Don't automatically move
-             * while user is dragging.
-             */
-            if (!planet.isDragging) {
-
-                planet.angle += planet.speed;
-
-            }
-
-
-            const targetX =
-                Math.cos(planet.angle) *
-                planet.radius;
-
-            const targetY =
-                Math.sin(planet.angle) *
-                planet.radius;
-
-
-            if (planet.currentX === null) {
-
-                planet.currentX =
-                    targetX;
-
-            }
-
-
-            if (planet.currentY === null) {
-
-                planet.currentY =
-                    targetY;
-
-            }
-
-
-            if (!planet.isDragging) {
-
-                planet.currentX =
-                    lerp(
-                        planet.currentX,
-                        targetX,
-                        0.08
-                    );
-
-                planet.currentY =
-                    lerp(
-                        planet.currentY,
-                        targetY,
-                        0.08
-                    );
-
-
-                planet.style.left =
-                    "50%";
-
-                planet.style.top =
-                    "50%";
-
-
-                planet.style.transform =
-                    `translate(-50%, -50%)
-                     translate(
-                        ${planet.currentX}px,
-                        ${planet.currentY}px
-                     )`;
-
-            }
-
-        });
-
-    });
-
-
-    requestAnimationFrame(animate);
-
-}
-
-
-animate();
-
-
-// =====================================
-// SKILL LIST
-// =====================================
-
-skills.forEach(skill => {
-
-    const item =
-        document.createElement("div");
-
-    item.className =
-        "skill-item";
-
-
-    item.innerHTML = `
-        <h4>${skill.dataset.name}</h4>
-
-        <div class="skill-bar">
-
-            <div
-                class="skill-bar-fill"
-                style="width:${skill.dataset.percent}%">
-            </div>
-
-        </div>
-    `;
-
-
-    listContainer.appendChild(item);
-
-});
-
-
-// =====================================
-// TOOLTIP
-// =====================================
-
-skills.forEach(skill => {
-
-    skill.addEventListener(
-        "mouseenter",
-        () => {
-
-            tooltip.innerHTML =
-                `<strong>
-                    ${skill.dataset.name}
-                </strong>
-                <br>
-                ${skill.dataset.percent}%`;
-
-            tooltip.style.opacity =
-                1;
-
-        }
-    );
-
-
-    skill.addEventListener(
-        "mousemove",
-        event => {
-
-            tooltip.style.left =
-                event.clientX + 15 + "px";
-
-            tooltip.style.top =
-                event.clientY + 15 + "px";
-
-        }
-    );
-
-
-    skill.addEventListener(
-        "mouseleave",
-        () => {
-
-            tooltip.style.opacity =
-                0;
-
-        }
-    );
-
-});
-
-
-// =====================================
-// DRAGGING
-// =====================================
-
-let draggedPlanet = null;
-
-let dragStartX = 0;
-let dragStartY = 0;
-
-let originalX = 0;
-let originalY = 0;
-
-
-// -------------------------------------
-// START DRAG
-// -------------------------------------
-
-planets.forEach(planet => {
-
-    planet.addEventListener(
-        "pointerdown",
-        event => {
-
-            event.preventDefault();
-
-            draggedPlanet =
-                planet;
-
-            planet.isDragging =
-                true;
-
-            planet.classList.add(
-                "dragging"
-            );
-
-
-            dragStartX =
-                event.clientX;
-
-            dragStartY =
-                event.clientY;
-
-
-            originalX =
-                planet.currentX;
-
-            originalY =
-                planet.currentY;
-
-
-            planet.setPointerCapture(
-                event.pointerId
-            );
-
-        }
-    );
-
-
-    // ---------------------------------
-    // DRAG
-    // ---------------------------------
-
-    planet.addEventListener(
-        "pointermove",
-        event => {
-
-            if (
-                !draggedPlanet ||
-                draggedPlanet !== planet
-            ) {
-                return;
-            }
-
-
-            const deltaX =
-                event.clientX -
-                dragStartX;
-
-            const deltaY =
-                event.clientY -
-                dragStartY;
-
-
-            planet.currentX =
-                originalX + deltaX;
-
-            planet.currentY =
-                originalY + deltaY;
-
-
-            planet.style.left =
-                "50%";
-
-            planet.style.top =
-                "50%";
-
-
-            planet.style.transform =
-                `translate(-50%, -50%)
-                 translate(
-                    ${planet.currentX}px,
-                    ${planet.currentY}px
-                 )`;
-
-        }
-    );
-
-
-    // ---------------------------------
-    // END DRAG
-    // ---------------------------------
-
-    planet.addEventListener(
-        "pointerup",
-        event => {
-
-            finishDrag(
-                planet,
-                event
-            );
-
-        }
-    );
-
-
-    planet.addEventListener(
-        "pointercancel",
-        event => {
-
-            finishDrag(
-                planet,
-                event
-            );
-
-        }
-    );
-
-});
-
-
-// =====================================
-// FINISH DRAG
-// =====================================
-
-function finishDrag(
-    planet,
-    event
-) {
-
-    if (!planet.isDragging) {
-        return;
-    }
-
-
-    planet.isDragging =
-        false;
-
-    draggedPlanet =
-        null;
-
-    planet.classList.remove(
-        "dragging"
-    );
-
-
-    /*
-     * Convert the manually dragged
-     * position back into an orbit angle.
-     *
-     * This allows automatic rotation
-     * to continue from the new position.
-     */
-
-    planet.angle =
-        Math.atan2(
-            planet.currentY,
-            planet.currentX
-        );
-
-
-    /*
-     * Keep the planet at its
-     * original orbit radius.
-     */
-
-    const distance =
-        Math.sqrt(
-            planet.currentX *
-            planet.currentX +
-
-            planet.currentY *
-            planet.currentY
-        );
-
-
-    if (distance > 0) {
-
-        planet.currentX =
-            Math.cos(planet.angle) *
-            planet.radius;
-
-        planet.currentY =
-            Math.sin(planet.angle) *
-            planet.radius;
-
-    }
-
-
-    try {
-
-        planet.releasePointerCapture(
-            event.pointerId
-        );
-
-    } catch (error) {
-
-        // Ignore pointer capture errors
-
-    }
-
-}
-
-
-// =====================================
-// PREVENT MOBILE PAGE SCROLL
-// =====================================
-
-planets.forEach(planet => {
-
-    planet.style.touchAction =
-        "none";
-
-});
-const dragGuide = document.getElementById("dragGuide");
-const closeDragGuide = document.getElementById("closeDragGuide");
-
-closeDragGuide.addEventListener("click", () => {
-
-    // Hide popup
-    dragGuide.classList.add("hidden");
-
-    // Remember that user has seen it
-    localStorage.setItem("dragGuideSeen", "true");
-
-});
-
-</script>
-
+    <div class="space-controls">
+      <button type="button" class="space-btn" id="pauseOrbitBtn">&#9208; Pause Orbits</button>
+      <button type="button" class="space-btn" id="resetViewBtn">&#8634; Reset View</button>
+    </div>
+  </header>
+
+  <aside class="planet-panel" aria-label="Skill planets list">
+    <div class="pp-title">CELESTIAL SKILLS</div>
+    <div id="planetList"></div>
+  </aside>
+
+  <div class="skill-detail-card" id="skillDetailCard" aria-live="polite"></div>
+  <div class="planet-tooltip" id="planetTooltip"></div>
+  <div class="space-hint">Drag to orbit 360&deg; &bull; Scroll to zoom &bull; Click any planet to fly close</div>
 </body>
 </html>

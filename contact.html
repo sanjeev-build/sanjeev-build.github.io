@@ -17,9 +17,22 @@
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+  <!-- Shared White Glass Building Backdrop -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <script src="elevator3d.js" defer></script>
+  <style>#lift-canvas{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none;}</style>
 </head>
 
 <body>
+<script>
+  (function(){
+    var s = localStorage.getItem('theme');
+    if (s === 'dark') document.body.classList.add('dark');
+  })();
+</script>
 
 <!-- ================= HEADER (SAME AS HOME) ================= -->
 <header class="header">
@@ -45,16 +58,14 @@
       <a href="index.html#projects">Projects</a>
     </nav>
 
-    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark mode">
+      <button type="button" class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark mode">
   <span class="toggle-knob">
-    <!-- Moon solid -->
-    <svg class="moon-icon" viewBox="0 0 24 24">
-      <circle cx="12" cy="12" r="10"/>
+    <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
     </svg>
-
-    <!-- Sun solid -->
-    <svg class="sun-icon" viewBox="0 0 24 24">
-      <circle cx="12" cy="12" r="10"/>
+    <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
     </svg>
   </span>
 </button>

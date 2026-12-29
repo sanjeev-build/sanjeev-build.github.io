@@ -34,8 +34,21 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <title>Project Showcase</title>
     <link rel="stylesheet" href="schoolbus.css">
+  <!-- Shared White Glass Building Backdrop -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <script src="elevator3d.js" defer></script>
+  <style>#lift-canvas{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none;}</style>
 </head>
 <body>
+<script>
+  (function(){
+    var s = localStorage.getItem('theme');
+    if (s === 'dark') document.body.classList.add('dark');
+  })();
+</script>
     <header class="hero" style="background-image: url('image/projects/school_bus/school_bus_api.jpg');">
         <a href="index.html#projects" class="back-btn">
             ← Back to Home
